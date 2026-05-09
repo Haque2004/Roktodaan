@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "839482983684",
+    "project_id": "roktodaandb",
+    "storage_bucket": "roktodaandb.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:839482983684:android:9dfbb607132929cbe4bc51",
+        "android_client_info": {
+          "package_name": "com.example.roktodaan"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAOklqc5QicZK-VNm4uW-th-vccD5Jw_Gc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
