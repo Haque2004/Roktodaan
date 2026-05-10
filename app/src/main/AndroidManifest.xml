@@ -22,6 +22,7 @@
         <activity android:name=".activities.RegisterActivity"/>
         <activity android:name=".activities.DonorHomeActivity"/>
         <activity android:name=".activities.ReceiverHomeActivity"/>
+        <activity android:name=".activities.EmergencyManagementActivity"/>
     </application>
 
 </manifest>

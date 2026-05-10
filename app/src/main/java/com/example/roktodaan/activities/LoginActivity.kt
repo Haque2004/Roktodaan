@@ -2,6 +2,9 @@ package com.example.roktodaan.activities
 
 import android.content.Intent
 import android.os.Bundle
+import android.text.InputType
+import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -30,21 +33,12 @@ class LoginActivity : AppCompatActivity() {
         }
 
         binding.tvForgotPassword.setOnClickListener {
-
             val email = binding.etEmail.text.toString().trim()
-
             if (email.isEmpty()) {
-                showError("Enter email first")
-                return@setOnClickListener
+                showRecoverPasswordDialog()
+            } else {
+                beginRecovery(email)
             }
-
-            auth.sendPasswordResetEmail(email)
-                .addOnSuccessListener {
-                    showMessage("Password reset email sent")
-                }
-                .addOnFailureListener {
-                    showError(it.message.toString())
-                }
         }
 
         binding.tvRegister.setOnClickListener {
@@ -52,8 +46,44 @@ class LoginActivity : AppCompatActivity() {
         }
     }
 
-    private fun loginUser() {
+    private fun showRecoverPasswordDialog() {
+        val builder = AlertDialog.Builder(this)
+        builder.setTitle("Recover Password")
+        builder.setMessage("Enter your email to receive a password reset link.")
 
+        val linearLayout = LinearLayout(this)
+        linearLayout.orientation = LinearLayout.VERTICAL
+        linearLayout.setPadding(60, 20, 60, 0)
+
+        val etEmail = EditText(this)
+        etEmail.hint = "Email"
+        etEmail.inputType = InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+        linearLayout.addView(etEmail)
+        builder.setView(linearLayout)
+
+        builder.setPositiveButton("Send") { _, _ ->
+            val email = etEmail.text.toString().trim()
+            if (email.isNotEmpty()) {
+                beginRecovery(email)
+            } else {
+                Toast.makeText(this, "Please enter a valid email", Toast.LENGTH_SHORT).show()
+            }
+        }
+        builder.setNegativeButton("Cancel", null)
+        builder.show()
+    }
+
+    private fun beginRecovery(email: String) {
+        auth.sendPasswordResetEmail(email)
+            .addOnSuccessListener {
+                showMessage("A password reset link has been sent to $email. Please check your inbox.")
+            }
+            .addOnFailureListener {
+                showError(it.message.toString())
+            }
+    }
+
+    private fun loginUser() {
         val email = binding.etEmail.text.toString().trim()
         val password = binding.etPassword.text.toString().trim()
 
@@ -69,7 +99,6 @@ class LoginActivity : AppCompatActivity() {
 
         auth.signInWithEmailAndPassword(email, password)
             .addOnSuccessListener {
-
                 val uid = auth.currentUser!!.uid
 
                 FirebaseDatabase.getInstance(dbUrl)
@@ -77,10 +106,8 @@ class LoginActivity : AppCompatActivity() {
                     .child(uid)
                     .get()
                     .addOnSuccessListener { snapshot ->
-
                         if (snapshot.exists()) {
                             val role = snapshot.child("role").value.toString()
-
                             if (role == "Donor") {
                                 startActivity(Intent(this, DonorHomeActivity::class.java))
                             } else {
@@ -99,8 +126,8 @@ class LoginActivity : AppCompatActivity() {
                 showError(it.message.toString())
             }
     }
-    private fun showError(message: String) {
 
+    private fun showError(message: String) {
         AlertDialog.Builder(this)
             .setTitle("Error")
             .setMessage(message)
@@ -109,7 +136,6 @@ class LoginActivity : AppCompatActivity() {
     }
 
     private fun showMessage(message: String) {
-
         AlertDialog.Builder(this)
             .setTitle("Success")
             .setMessage(message)
