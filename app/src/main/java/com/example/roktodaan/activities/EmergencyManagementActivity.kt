@@ -2,10 +2,12 @@ package com.example.roktodaan.activities
 
 import android.os.Bundle
 import android.view.LayoutInflater
+import android.widget.ArrayAdapter
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.example.roktodaan.R
 import com.example.roktodaan.adapters.EmergencyAdapter
 import com.example.roktodaan.databinding.ActivityEmergencyManagementBinding
 import com.example.roktodaan.databinding.DialogAddEmergencyRequestBinding
@@ -33,6 +35,10 @@ class EmergencyManagementActivity : AppCompatActivity() {
 
         setupRecyclerView()
         fetchMyRequests()
+
+        binding.btnBack.setOnClickListener {
+            onBackPressed()
+        }
 
         binding.fabAddRequest.setOnClickListener {
             showAddEditDialog(null)
@@ -63,6 +69,7 @@ class EmergencyManagementActivity : AppCompatActivity() {
                         myRequests.add(request)
                     }
                 }
+                myRequests.sortByDescending { it.timestamp }
                 adapter.updateList(myRequests)
             }
 
@@ -78,27 +85,55 @@ class EmergencyManagementActivity : AppCompatActivity() {
         builder.setView(dialogBinding.root)
         
         val isEdit = request != null
-        builder.setTitle(if (isEdit) "Edit Request" else "New Emergency Request")
+        
+        // Setup Blood Type Dropdown
+        val bloodTypes = resources.getStringArray(R.array.blood_types)
+        val bloodAdapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, bloodTypes)
+        dialogBinding.actBloodType.setAdapter(bloodAdapter)
 
         if (isEdit) {
-            dialogBinding.etBloodType.setText(request?.bloodType)
+            dialogBinding.actBloodType.setText(request?.bloodType, false)
             dialogBinding.etMobile.setText(request?.mobileNumber)
             dialogBinding.etLocation.setText(request?.location)
             dialogBinding.etHospital.setText(request?.hospitalName)
             dialogBinding.etReason.setText(request?.reason)
+            dialogBinding.etAge.setText(request?.age?.toString())
         }
 
         val dialog = builder.create()
 
         dialogBinding.btnSubmit.setOnClickListener {
-            val bloodType = dialogBinding.etBloodType.text.toString().trim()
+            val bloodType = dialogBinding.actBloodType.text.toString().trim()
             val mobile = dialogBinding.etMobile.text.toString().trim()
             val location = dialogBinding.etLocation.text.toString().trim()
             val hospital = dialogBinding.etHospital.text.toString().trim()
             val reason = dialogBinding.etReason.text.toString().trim()
+            val ageStr = dialogBinding.etAge.text.toString().trim()
 
-            if (bloodType.isEmpty() || mobile.isEmpty() || location.isEmpty() || hospital.isEmpty() || reason.isEmpty()) {
-                Toast.makeText(this, "Please fill all fields", Toast.LENGTH_SHORT).show()
+            // Validation
+            if (bloodType.isEmpty()) {
+                dialogBinding.actBloodType.error = "Select blood type"
+                return@setOnClickListener
+            }
+            if (mobile.length != 11) {
+                dialogBinding.etMobile.error = "Mobile number must be 11 digits"
+                return@setOnClickListener
+            }
+            val age = ageStr.toIntOrNull()
+            if (age == null || age !in 1..99) {
+                dialogBinding.etAge.error = "Age must be between 1 and 99"
+                return@setOnClickListener
+            }
+            if (hospital.isEmpty()) {
+                dialogBinding.etHospital.error = "Hospital name required"
+                return@setOnClickListener
+            }
+            if (location.isEmpty()) {
+                dialogBinding.etLocation.error = "Location required"
+                return@setOnClickListener
+            }
+            if (reason.isEmpty()) {
+                dialogBinding.etReason.error = "Reason required"
                 return@setOnClickListener
             }
 
@@ -107,7 +142,8 @@ class EmergencyManagementActivity : AppCompatActivity() {
             
             val requestId = request?.requestId ?: database.push().key ?: return@setOnClickListener
 
-            // Fetch name again or pass it
+            dialogBinding.btnSubmit.isEnabled = false
+
             FirebaseDatabase.getInstance(dbUrl).getReference("users").child(uid).get()
                 .addOnSuccessListener { userSnapshot ->
                     val name = userSnapshot.child("name").value.toString()
@@ -116,6 +152,7 @@ class EmergencyManagementActivity : AppCompatActivity() {
                         requestId = requestId,
                         uid = uid,
                         name = name,
+                        age = age,
                         bloodType = bloodType,
                         mobileNumber = mobile,
                         location = location,
@@ -130,8 +167,13 @@ class EmergencyManagementActivity : AppCompatActivity() {
                             dialog.dismiss()
                         }
                         .addOnFailureListener {
+                            dialogBinding.btnSubmit.isEnabled = true
                             Toast.makeText(this, "Failed: ${it.message}", Toast.LENGTH_SHORT).show()
                         }
+                }
+                .addOnFailureListener {
+                    dialogBinding.btnSubmit.isEnabled = true
+                    Toast.makeText(this, "Failed to fetch user data", Toast.LENGTH_SHORT).show()
                 }
         }
 

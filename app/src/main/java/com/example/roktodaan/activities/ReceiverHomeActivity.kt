@@ -9,6 +9,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.roktodaan.adapters.PostAdapter
 import com.example.roktodaan.databinding.ActivityReceiverHomeBinding
 import com.example.roktodaan.models.DonorPost
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.FirebaseDatabase
@@ -17,6 +18,7 @@ import com.google.firebase.database.ValueEventListener
 class ReceiverHomeActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityReceiverHomeBinding
+    private lateinit var auth: FirebaseAuth
     private lateinit var adapter: PostAdapter
     private val fullList = mutableListOf<DonorPost>()
     private val dbUrl = "https://roktodaandb-default-rtdb.asia-southeast1.firebasedatabase.app"
@@ -25,6 +27,8 @@ class ReceiverHomeActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityReceiverHomeBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        auth = FirebaseAuth.getInstance()
 
         setupRecyclerView()
         fetchPosts()
@@ -40,6 +44,16 @@ class ReceiverHomeActivity : AppCompatActivity() {
         binding.btnEmergencyManagement.setOnClickListener {
             startActivity(Intent(this, EmergencyManagementActivity::class.java))
         }
+
+        binding.btnLogout.setOnClickListener {
+            logoutUser()
+        }
+    }
+
+    private fun logoutUser() {
+        auth.signOut()
+        startActivity(Intent(this, LoginActivity::class.java))
+        finishAffinity()
     }
 
     private fun setupRecyclerView() {

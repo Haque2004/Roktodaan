@@ -1,10 +1,13 @@
 package com.example.roktodaan.activities
 
+import android.content.Intent
 import android.os.Bundle
 import android.util.Log
+import android.widget.ArrayAdapter
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.example.roktodaan.R
 import com.example.roktodaan.adapters.EmergencyAdapter
 import com.example.roktodaan.databinding.ActivityDonorHomeBinding
 import com.example.roktodaan.models.DonorPost
@@ -20,6 +23,7 @@ class DonorHomeActivity : AppCompatActivity() {
     private lateinit var binding: ActivityDonorHomeBinding
     private lateinit var auth: FirebaseAuth
     private lateinit var emergencyAdapter: EmergencyAdapter
+    private val emergencyList = mutableListOf<EmergencyRequest>()
     private val dbUrl = "https://roktodaandb-default-rtdb.asia-southeast1.firebasedatabase.app"
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -31,10 +35,27 @@ class DonorHomeActivity : AppCompatActivity() {
 
         setupRecyclerView()
         fetchEmergencyRequests()
+        setupBloodTypeDropdown()
 
         binding.btnPost.setOnClickListener {
             postInfo()
         }
+
+        binding.btnLogout.setOnClickListener {
+            logoutUser()
+        }
+    }
+
+    private fun logoutUser() {
+        auth.signOut()
+        startActivity(Intent(this, LoginActivity::class.java))
+        finishAffinity() // Clear all activities from stack
+    }
+
+    private fun setupBloodTypeDropdown() {
+        val bloodTypes = resources.getStringArray(R.array.blood_types)
+        val adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, bloodTypes)
+        binding.actBloodType.setAdapter(adapter)
     }
 
     private fun setupRecyclerView() {
@@ -42,52 +63,65 @@ class DonorHomeActivity : AppCompatActivity() {
         binding.rvEmergencyRequests.apply {
             layoutManager = LinearLayoutManager(this@DonorHomeActivity)
             adapter = emergencyAdapter
-            setHasFixedSize(false) // Important when inside NestedScrollView
-            isNestedScrollingEnabled = false // Disable independent scrolling
+            setHasFixedSize(false)
+            isNestedScrollingEnabled = false
         }
     }
 
     private fun fetchEmergencyRequests() {
         val database = FirebaseDatabase.getInstance(dbUrl).getReference("emergency_requests")
-        // Use addValueEventListener for real-time updates
         database.addValueEventListener(object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
-                val emergencyList = mutableListOf<EmergencyRequest>()
+                emergencyList.clear()
                 for (requestSnapshot in snapshot.children) {
                     val request = requestSnapshot.getValue(EmergencyRequest::class.java)
                     if (request != null) {
                         emergencyList.add(request)
                     }
                 }
-                // Sort by timestamp descending (newest first)
                 emergencyList.sortByDescending { it.timestamp }
-                
-                Log.d("DonorHomeActivity", "Emergency requests fetched: ${emergencyList.size}")
                 emergencyAdapter.updateList(emergencyList)
             }
 
             override fun onCancelled(error: DatabaseError) {
-                Log.e("DonorHomeActivity", "Error fetching requests: ${error.message}")
                 Toast.makeText(this@DonorHomeActivity, "Failed to load requests", Toast.LENGTH_SHORT).show()
             }
         })
     }
 
     private fun postInfo() {
-        val bloodType = binding.etBloodType.text.toString().trim()
+        val bloodType = binding.actBloodType.text.toString().trim()
         val mobile = binding.etMobile.text.toString().trim()
+        val ageStr = binding.etAge.text.toString().trim()
         val address = binding.etAddress.text.toString().trim()
         val location = binding.etLocation.text.toString().trim()
 
-        if (bloodType.isEmpty() || mobile.isEmpty() || address.isEmpty() || location.isEmpty()) {
-            Toast.makeText(this, "Please fill all fields", Toast.LENGTH_SHORT).show()
+        // Validation
+        if (bloodType.isEmpty()) {
+            binding.actBloodType.error = "Select blood type"
+            return
+        }
+        if (mobile.length != 11) {
+            binding.etMobile.error = "Mobile number must be 11 digits"
+            return
+        }
+        val age = ageStr.toIntOrNull()
+        if (age == null || age !in 1..99) {
+            binding.etAge.error = "Age must be between 1 and 99"
+            return
+        }
+        if (address.isEmpty()) {
+            binding.etAddress.error = "Address is required"
+            return
+        }
+        if (location.isEmpty()) {
+            binding.etLocation.error = "Location is required"
             return
         }
 
         val uid = auth.currentUser?.uid ?: return
         val database = FirebaseDatabase.getInstance(dbUrl).getReference("posts")
         
-        // Show loading state
         binding.btnPost.isEnabled = false
 
         FirebaseDatabase.getInstance(dbUrl).getReference("users").child(uid).get()
@@ -99,6 +133,7 @@ class DonorHomeActivity : AppCompatActivity() {
                     postId = postId,
                     uid = uid,
                     name = name,
+                    age = age,
                     bloodType = bloodType,
                     mobileNumber = mobile,
                     address = address,
@@ -124,8 +159,9 @@ class DonorHomeActivity : AppCompatActivity() {
     }
 
     private fun clearFields() {
-        binding.etBloodType.text?.clear()
+        binding.actBloodType.text?.clear()
         binding.etMobile.text?.clear()
+        binding.etAge.text?.clear()
         binding.etAddress.text?.clear()
         binding.etLocation.text?.clear()
     }

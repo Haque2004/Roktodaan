@@ -21,6 +21,7 @@ class PostAdapter(private var postList: List<DonorPost>) :
         holder.binding.apply {
             tvDonorName.text = post.name
             tvBloodType.text = post.bloodType
+            tvAge.text = "Age: ${post.age ?: "N/A"}"
             tvMobile.text = "Mobile: ${post.mobileNumber}"
             tvLocation.text = "Location: ${post.location}"
             tvAddress.text = "Address: ${post.address}"

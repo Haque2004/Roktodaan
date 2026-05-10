@@ -4,6 +4,7 @@ data class EmergencyRequest(
     val requestId: String? = null,
     val uid: String? = null,
     val name: String? = null,
+    val age: Int? = null,
     val bloodType: String? = null,
     val mobileNumber: String? = null,
     val location: String? = null,

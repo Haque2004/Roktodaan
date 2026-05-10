@@ -40,6 +40,14 @@
         </LinearLayout>
 
         <TextView
+            android:id="@+id/tvAge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Patient Age: 25"
+            android:textColor="#555555"
+            android:textSize="14sp"/>
+
+        <TextView
             android:id="@+id/tvHospital"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -87,6 +95,7 @@
                 android:layout_height="40dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:src="@android:drawable/ic_menu_edit"
+                android:contentDescription="Edit Request"
                 app:tint="#4CAF50" />
 
             <ImageButton
@@ -96,6 +105,7 @@
                 android:layout_marginStart="16dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:src="@android:drawable/ic_menu_delete"
+                android:contentDescription="Delete Request"
                 app:tint="#F44336" />
         </LinearLayout>
 

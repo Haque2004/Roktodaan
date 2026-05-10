@@ -26,6 +26,7 @@ class EmergencyAdapter(
         holder.binding.apply {
             tvRequesterName.text = request.name
             tvBloodType.text = request.bloodType
+            tvAge.text = "Patient Age: ${request.age ?: "N/A"}"
             tvHospital.text = "Hospital: ${request.hospitalName}"
             tvLocation.text = "Location: ${request.location}"
             tvReason.text = "Reason: ${request.reason}"
