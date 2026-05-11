@@ -44,6 +44,10 @@ class DonorHomeActivity : AppCompatActivity() {
         binding.btnLogout.setOnClickListener {
             logoutUser()
         }
+
+        binding.btnAiAssistant.setOnClickListener {
+            startActivity(Intent(this, AiAssistantActivity::class.java))
+        }
     }
 
     private fun logoutUser() {

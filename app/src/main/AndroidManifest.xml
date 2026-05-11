@@ -23,6 +23,7 @@
         <activity android:name=".activities.DonorHomeActivity"/>
         <activity android:name=".activities.ReceiverHomeActivity"/>
         <activity android:name=".activities.EmergencyManagementActivity"/>
+        <activity android:name=".activities.AiAssistantActivity"/>
     </application>
 
 </manifest>
