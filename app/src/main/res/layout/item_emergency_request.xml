@@ -48,6 +48,15 @@
             android:textSize="14sp"/>
 
         <TextView
+            android:id="@+id/tvNeededDate"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Needed Date: 20-10-2023"
+            android:textColor="#8B0000"
+            android:textStyle="bold" />
+
+        <TextView
             android:id="@+id/tvHospital"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

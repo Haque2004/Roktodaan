@@ -3,6 +3,7 @@ package com.example.roktodaan.activities
 import android.os.Bundle
 import android.util.Log
 import android.util.Patterns
+import android.view.View
 import android.widget.ArrayAdapter
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
@@ -25,11 +26,18 @@ class RegisterActivity : AppCompatActivity() {
 
         auth = FirebaseAuth.getInstance()
         
-        // Using the correct region-specific database URL as identified from logs
+        // Using the correct region-specific database URL
         val dbUrl = "https://roktodaandb-default-rtdb.asia-southeast1.firebasedatabase.app"
         database = FirebaseDatabase.getInstance(dbUrl)
 
         setupBloodTypeDropdown()
+
+        // Hide age/weight if Receiver is selected initially
+        updateFieldsVisibility()
+
+        binding.rgRole.setOnCheckedChangeListener { _, _ ->
+            updateFieldsVisibility()
+        }
 
         binding.btnRegister.setOnClickListener {
             registerUser()
@@ -44,6 +52,11 @@ class RegisterActivity : AppCompatActivity() {
         }
     }
 
+    private fun updateFieldsVisibility() {
+        // Toggle visibility of the entire donor fields layout (Age and Weight)
+        binding.llDonorFields.visibility = if (binding.rbDonor.isChecked) View.VISIBLE else View.GONE
+    }
+
     private fun setupBloodTypeDropdown() {
         val bloodTypes = resources.getStringArray(R.array.blood_types)
         val adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, bloodTypes)
@@ -55,11 +68,12 @@ class RegisterActivity : AppCompatActivity() {
         val email = binding.etEmail.text.toString().trim()
         val mobile = binding.etMobile.text.toString().trim()
         val ageStr = binding.etAge.text.toString().trim()
+        val weightStr = binding.etWeight.text.toString().trim()
         val bloodType = binding.actBloodType.text.toString().trim()
         val password = binding.etPassword.text.toString().trim()
         val role = if (binding.rbDonor.isChecked) "Donor" else "Receiver"
 
-        // Validation
+        // Common Validation
         if (name.isEmpty()) {
             binding.etName.error = "Name is required"
             return
@@ -72,11 +86,41 @@ class RegisterActivity : AppCompatActivity() {
             binding.etMobile.error = "Mobile number must be 11 digits"
             return
         }
-        val age = ageStr.toIntOrNull()
-        if (age == null || age !in 1..99) {
-            binding.etAge.error = "Age must be between 1 and 99"
-            return
+        
+        var age: Int? = null
+        var weight: Int? = null
+
+        if (role == "Donor") {
+            // Donor validation for Age and Weight
+            age = ageStr.toIntOrNull()
+            if (age == null) {
+                binding.etAge.error = "Age is required"
+                return
+            }
+            if (age < 18) {
+                Toast.makeText(this, "Too young to donate", Toast.LENGTH_SHORT).show()
+                return
+            }
+            if (age > 65) {
+                Toast.makeText(this, "Too old to donate", Toast.LENGTH_SHORT).show()
+                return
+            }
+
+            weight = weightStr.toIntOrNull()
+            if (weight == null) {
+                binding.etWeight.error = "Weight is required"
+                return
+            }
+            if (weight < 50) {
+                Toast.makeText(this, "Weight must be above 50 kg", Toast.LENGTH_SHORT).show()
+                return
+            }
+        } else {
+            // For Receiver, Age and Weight are not validated or required
+            age = ageStr.toIntOrNull()
+            weight = weightStr.toIntOrNull()
         }
+
         if (bloodType.isEmpty()) {
             binding.actBloodType.error = "Select blood type"
             return
@@ -86,46 +130,39 @@ class RegisterActivity : AppCompatActivity() {
             return
         }
 
-        // Show a loading message or disable button to prevent multiple clicks
         binding.btnRegister.isEnabled = false
 
         auth.createUserWithEmailAndPassword(email, password)
             .addOnSuccessListener {
                 val uid = auth.currentUser!!.uid
-                val userMap = mapOf(
+                val userMap = mutableMapOf<String, Any?>(
                     "uid" to uid,
                     "name" to name,
                     "email" to email,
                     "mobile" to mobile,
-                    "age" to age,
                     "bloodType" to bloodType,
                     "role" to role
                 )
-
-                Log.d("RegisterActivity", "User created in Auth, saving to Database...")
+                
+                // Add age and weight only if provided
+                age?.let { userMap["age"] = it }
+                weight?.let { userMap["weight"] = it }
 
                 database.getReference("users")
                     .child(uid)
                     .setValue(userMap)
                     .addOnSuccessListener {
-                        Log.d("RegisterActivity", "Data saved successfully")
                         Toast.makeText(this, "Register successful", Toast.LENGTH_SHORT).show()
-                        
-                        // Sign out because Firebase auto-logs in after account creation
-                        // and we want them to log in through the Login page as requested.
                         auth.signOut() 
-                        
-                        finish() // This returns the user to LoginActivity
+                        finish()
                     }
                     .addOnFailureListener { e ->
                         binding.btnRegister.isEnabled = true
-                        Log.e("RegisterActivity", "Database Error: ${e.message}")
                         showError("Database Error: ${e.message}")
                     }
             }
             .addOnFailureListener { e ->
                 binding.btnRegister.isEnabled = true
-                Log.e("RegisterActivity", "Auth Error: ${e.message}")
                 showError("Auth Error: ${e.message}")
             }
     }

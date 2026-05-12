@@ -10,5 +10,6 @@ data class EmergencyRequest(
     val location: String? = null,
     val hospitalName: String? = null,
     val reason: String? = null,
+    val neededDate: String? = null,
     val timestamp: Long? = null
 )

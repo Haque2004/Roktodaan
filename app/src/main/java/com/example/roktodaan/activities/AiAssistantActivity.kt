@@ -7,6 +7,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.example.roktodaan.BuildConfig
+import com.example.roktodaan.R
 import com.example.roktodaan.databinding.ActivityAiAssistantBinding
 import com.google.ai.client.generativeai.GenerativeModel
 import com.google.ai.client.generativeai.type.generationConfig
@@ -25,24 +26,25 @@ class AiAssistantActivity : AppCompatActivity() {
         val apiKey = BuildConfig.GEMINI_API_KEY
         
         if (apiKey.isBlank() || apiKey.contains("REPLACE") || apiKey == "YOUR_API_KEY") {
-            binding.tvAiResponse.text = "API Key Error: Please set your valid GEMINI_API_KEY in gradle.properties and sync the project."
+            binding.tvAiResponse.text = getString(R.string.api_key_error)
             Log.e("AiAssistant", "Invalid API Key in BuildConfig")
         } else {
             // Initialize Gemini model
             try {
+                // Using gemini-1.5-flash as it is supported in SDK 0.9.0
                 generativeModel = GenerativeModel(
-                    modelName = "gemini-2.5-flash-lite",
+                    modelName = "gemini-1.5-flash",
                     apiKey = apiKey,
                     generationConfig = generationConfig {
                         temperature = 0.7f
                         topK = 40
                         topP = 0.95f
-                        maxOutputTokens = 8192
+                        maxOutputTokens = 1024
                     }
                 )
             } catch (e: Exception) {
                 Log.e("AiAssistant", "AI Init Error: ${e.message}", e)
-                Toast.makeText(this, "AI initialization failed", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.ai_init_failed), Toast.LENGTH_SHORT).show()
             }
         }
 
@@ -56,10 +58,10 @@ class AiAssistantActivity : AppCompatActivity() {
                 if (generativeModel != null) {
                     askAi(question)
                 } else {
-                    Toast.makeText(this, "AI not initialized. Check your API key.", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, getString(R.string.ai_not_initialized), Toast.LENGTH_SHORT).show()
                 }
             } else {
-                Toast.makeText(this, "Please enter a question", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.enter_question), Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -67,7 +69,7 @@ class AiAssistantActivity : AppCompatActivity() {
     private fun askAi(prompt: String) {
         binding.progressBar.visibility = View.VISIBLE
         binding.btnSend.isEnabled = false
-        binding.tvAiResponse.text = "Thinking..."
+        binding.tvAiResponse.text = getString(R.string.thinking)
         binding.etQuestion.text?.clear()
 
         lifecycleScope.launch {
@@ -76,24 +78,19 @@ class AiAssistantActivity : AppCompatActivity() {
                         "Provide info about blood donation and health. Question: $prompt"
 
                 val response = generativeModel?.generateContent(fullPrompt)
-                binding.tvAiResponse.text = response?.text ?: "No response received."
+                binding.tvAiResponse.text = response?.text ?: getString(R.string.no_response)
                 
             } catch (e: Exception) {
                 Log.e("AiAssistant", "AI Error: ${e.message}", e)
                 
                 val errorMsg = e.toString()
                 if (errorMsg.contains("404") || errorMsg.contains("not found")) {
-                    binding.tvAiResponse.text = "Error 404: Gemini model not found.\n\n" +
-                            "This usually means:\n" +
-                            "1. Your API key might be from Google Cloud (Vertex AI) instead of Google AI Studio.\n" +
-                            "2. The 'gemini-2.5-flash' model isn't enabled for your key in AI Studio.\n" +
-                            "3. Your region might not have access to this specific model yet.\n\n" +
-                            "Please visit https://aistudio.google.com/ to check your key and model access."
+                    binding.tvAiResponse.text = getString(R.string.error_404_message)
                 } else if (errorMsg.contains("MissingFieldException")) {
-                    binding.tvAiResponse.text = "Error: Internal serialization issue.\n\n" +
-                            "The AI service returned an error response that the app couldn't parse. This often happens alongside a 404 or a quota limit."
+                    binding.tvAiResponse.text = getString(R.string.serialization_error)
                 } else {
-                    binding.tvAiResponse.text = "Sorry, I encountered an error: ${e.localizedMessage ?: "Unknown error"}"
+                    val message = e.localizedMessage ?: getString(R.string.unknown_error)
+                    binding.tvAiResponse.text = getString(R.string.ai_error_prefix, message)
                 }
             } finally {
                 binding.progressBar.visibility = View.GONE

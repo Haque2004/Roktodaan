@@ -1,6 +1,7 @@
 package com.example.roktodaan.adapters
 
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.example.roktodaan.databinding.ItemPostBinding
@@ -8,6 +9,9 @@ import com.example.roktodaan.models.DonorPost
 
 class PostAdapter(private var postList: List<DonorPost>) :
     RecyclerView.Adapter<PostAdapter.PostViewHolder>() {
+
+    // Track which items are expanded
+    private val expandedPositions = mutableSetOf<Int>()
 
     class PostViewHolder(val binding: ItemPostBinding) : RecyclerView.ViewHolder(binding.root)
 
@@ -21,10 +25,27 @@ class PostAdapter(private var postList: List<DonorPost>) :
         holder.binding.apply {
             tvDonorName.text = post.name
             tvBloodType.text = post.bloodType
+            
+            // Set details
             tvAge.text = "Age: ${post.age ?: "N/A"}"
+            tvWeight.text = "Weight: ${post.weight ?: "N/A"} kg"
             tvMobile.text = "Mobile: ${post.mobileNumber}"
             tvLocation.text = "Location: ${post.location}"
             tvAddress.text = "Address: ${post.address}"
+
+            // Toggle visibility based on expansion state
+            val isExpanded = expandedPositions.contains(position)
+            llDetails.visibility = if (isExpanded) View.VISIBLE else View.GONE
+
+            // Click listener to expand/collapse
+            llItemRoot.setOnClickListener {
+                if (isExpanded) {
+                    expandedPositions.remove(position)
+                } else {
+                    expandedPositions.add(position)
+                }
+                notifyItemChanged(position)
+            }
         }
     }
 
@@ -32,6 +53,7 @@ class PostAdapter(private var postList: List<DonorPost>) :
 
     fun updateList(newList: List<DonorPost>) {
         postList = newList
+        expandedPositions.clear() // Reset state when list changes
         notifyDataSetChanged()
     }
 }

@@ -27,6 +27,7 @@ class EmergencyAdapter(
             tvRequesterName.text = request.name
             tvBloodType.text = request.bloodType
             tvAge.text = "Patient Age: ${request.age ?: "N/A"}"
+            tvNeededDate.text = "Needed Date: ${request.neededDate ?: "N/A"}"
             tvHospital.text = "Hospital: ${request.hospitalName}"
             tvLocation.text = "Location: ${request.location}"
             tvReason.text = "Reason: ${request.reason}"

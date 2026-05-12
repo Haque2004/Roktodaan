@@ -45,10 +45,12 @@ dependencies {
     implementation("com.google.firebase:firebase-database-ktx:21.0.0")
     
     // Google AI SDK for Gemini Developer API (Google AI Studio)
+    // Version 0.10.0 is not available, using 0.9.0
     implementation("com.google.ai.client.generativeai:generativeai:0.9.0")
 
     implementation("androidx.recyclerview:recyclerview:1.3.2")
     implementation("androidx.cardview:cardview:1.0.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.0")
+    implementation("androidx.lifecycle:lifecycle-process:2.8.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
 }

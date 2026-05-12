@@ -5,6 +5,7 @@ data class DonorPost(
     val uid: String? = null,
     val name: String? = null,
     val age: Int? = null,
+    val weight: Int? = null,
     val bloodType: String? = null,
     val mobileNumber: String? = null,
     val address: String? = null,

@@ -1,5 +1,6 @@
 package com.example.roktodaan.activities
 
+import android.app.DatePickerDialog
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.widget.ArrayAdapter
@@ -17,6 +18,7 @@ import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.database.ValueEventListener
+import java.util.Calendar
 
 class EmergencyManagementActivity : AppCompatActivity() {
 
@@ -91,6 +93,22 @@ class EmergencyManagementActivity : AppCompatActivity() {
         val bloodAdapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, bloodTypes)
         dialogBinding.actBloodType.setAdapter(bloodAdapter)
 
+        // Setup Date Picker
+        dialogBinding.etDate.setOnClickListener {
+            val calendar = Calendar.getInstance()
+            val year = calendar.get(Calendar.YEAR)
+            val month = calendar.get(Calendar.MONTH)
+            val day = calendar.get(Calendar.DAY_OF_MONTH)
+
+            val datePickerDialog = DatePickerDialog(this, { _, selectedYear, selectedMonth, selectedDay ->
+                val date = String.format("%02d-%02d-%d", selectedDay, selectedMonth + 1, selectedYear)
+                dialogBinding.etDate.setText(date)
+            }, year, month, day)
+            
+            datePickerDialog.datePicker.minDate = System.currentTimeMillis() - 1000
+            datePickerDialog.show()
+        }
+
         if (isEdit) {
             dialogBinding.actBloodType.setText(request?.bloodType, false)
             dialogBinding.etMobile.setText(request?.mobileNumber)
@@ -98,6 +116,7 @@ class EmergencyManagementActivity : AppCompatActivity() {
             dialogBinding.etHospital.setText(request?.hospitalName)
             dialogBinding.etReason.setText(request?.reason)
             dialogBinding.etAge.setText(request?.age?.toString())
+            dialogBinding.etDate.setText(request?.neededDate)
         }
 
         val dialog = builder.create()
@@ -109,6 +128,7 @@ class EmergencyManagementActivity : AppCompatActivity() {
             val hospital = dialogBinding.etHospital.text.toString().trim()
             val reason = dialogBinding.etReason.text.toString().trim()
             val ageStr = dialogBinding.etAge.text.toString().trim()
+            val neededDate = dialogBinding.etDate.text.toString().trim()
 
             // Validation
             if (bloodType.isEmpty()) {
@@ -119,9 +139,11 @@ class EmergencyManagementActivity : AppCompatActivity() {
                 dialogBinding.etMobile.error = "Mobile number must be 11 digits"
                 return@setOnClickListener
             }
+            
             val age = ageStr.toIntOrNull()
-            if (age == null || age !in 1..99) {
-                dialogBinding.etAge.error = "Age must be between 1 and 99"
+
+            if (neededDate.isEmpty()) {
+                dialogBinding.etDate.error = "Date required"
                 return@setOnClickListener
             }
             if (hospital.isEmpty()) {
@@ -158,6 +180,7 @@ class EmergencyManagementActivity : AppCompatActivity() {
                         location = location,
                         hospitalName = hospital,
                         reason = reason,
+                        neededDate = neededDate,
                         timestamp = request?.timestamp ?: System.currentTimeMillis()
                     )
 

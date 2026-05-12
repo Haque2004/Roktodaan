@@ -23,10 +23,15 @@ class LoginActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        auth = FirebaseAuth.getInstance()
+        
+        // Check if user is already logged in
+        if (auth.currentUser != null) {
+            redirectBasedOnRole(auth.currentUser!!.uid)
+        }
+
         binding = ActivityLoginBinding.inflate(layoutInflater)
         setContentView(binding.root)
-
-        auth = FirebaseAuth.getInstance()
 
         binding.btnLogin.setOnClickListener {
             loginUser()
@@ -44,6 +49,25 @@ class LoginActivity : AppCompatActivity() {
         binding.tvRegister.setOnClickListener {
             startActivity(Intent(this, RegisterActivity::class.java))
         }
+    }
+
+    private fun redirectBasedOnRole(uid: String) {
+        FirebaseDatabase.getInstance(dbUrl)
+            .getReference("users")
+            .child(uid)
+            .get()
+            .addOnSuccessListener { snapshot ->
+                if (snapshot.exists()) {
+                    val role = snapshot.child("role").value.toString()
+                    val intent = if (role == "Donor") {
+                        Intent(this, DonorHomeActivity::class.java)
+                    } else {
+                        Intent(this, ReceiverHomeActivity::class.java)
+                    }
+                    startActivity(intent)
+                    finish()
+                }
+            }
     }
 
     private fun showRecoverPasswordDialog() {
@@ -100,27 +124,7 @@ class LoginActivity : AppCompatActivity() {
         auth.signInWithEmailAndPassword(email, password)
             .addOnSuccessListener {
                 val uid = auth.currentUser!!.uid
-
-                FirebaseDatabase.getInstance(dbUrl)
-                    .getReference("users")
-                    .child(uid)
-                    .get()
-                    .addOnSuccessListener { snapshot ->
-                        if (snapshot.exists()) {
-                            val role = snapshot.child("role").value.toString()
-                            if (role == "Donor") {
-                                startActivity(Intent(this, DonorHomeActivity::class.java))
-                            } else {
-                                startActivity(Intent(this, ReceiverHomeActivity::class.java))
-                            }
-                            finish()
-                        } else {
-                            showError("User record not found in database.")
-                        }
-                    }
-                    .addOnFailureListener {
-                        showError("Database Error: ${it.message}")
-                    }
+                redirectBasedOnRole(uid)
             }
             .addOnFailureListener {
                 showError(it.message.toString())
