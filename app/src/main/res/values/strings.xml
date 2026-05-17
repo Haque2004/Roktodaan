@@ -1,13 +1,14 @@
 <resources>
     <string name="app_name">Roktodaan</string>
     <string name="api_key_error">API Key Error: Please set your valid GEMINI_API_KEY in gradle.properties and sync the project.</string>
-    <string name="ai_init_failed">AI initialization failed</string>
+    <string name="ai_init_failed">AI initialization failed: %1$s</string>
     <string name="enter_question">Please enter a question</string>
     <string name="ai_not_initialized">AI not initialized. Check your API key.</string>
     <string name="thinking">Thinking…</string>
     <string name="no_response">No response received.</string>
-    <string name="error_404_message">Error 404: Gemini model not found.\n\nThis usually means:\n1. Your API key might be from Google Cloud (Vertex AI) instead of Google AI Studio.\n2. The \'gemini-1.5-flash\' model isn\'t enabled for your key in AI Studio.\n3. Your region might not have access to this specific model yet.\n\nPlease visit https://aistudio.google.com/ to check your key and model access.</string>
-    <string name="serialization_error">Error: Internal serialization issue.\n\nThe AI service returned an error response that the app couldn\'t parse. This often happens alongside a 404 or a quota limit.</string>
+    <string name="error_404_message">Error 404: Gemini model not found.\n\nThis usually means:\n1. Your API key might be from Google Cloud (Vertex AI) instead of Google AI Studio.\n2. The model ID isn\'t supported by your API key.\n3. Your region might not have access to this specific model yet.\n\nPlease visit https://aistudio.google.com/ to check your key and model access.</string>
+    <string name="quota_error">API quota exceeded. Try again later.</string>
+    <string name="serialization_error">Error: Internal serialization issue.\n\nThe AI service returned an error response that the app couldn\'t parse.</string>
     <string name="ai_error_prefix">Sorry, I encountered an error: %1$s</string>
     <string name="unknown_error">Unknown error</string>
 </resources>

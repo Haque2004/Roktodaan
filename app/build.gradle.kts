@@ -3,7 +3,7 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.google.gms.google.services)
 }
-
+val apiKey = project.findProperty("GEMINI_API_KEY") as String? ?: ""
 android {
     namespace = "com.example.roktodaan"
     compileSdk = 35
@@ -45,7 +45,8 @@ dependencies {
     implementation("com.google.firebase:firebase-database-ktx:21.0.0")
     
     // Google AI SDK for Gemini Developer API (Google AI Studio)
-    // Version 0.10.0 is not available, using 0.9.0
+    // Reverted to 0.9.0 as 0.12.0 was not found in repositories.
+    // Gemini 2.0 models are supported via model ID string in this version.
     implementation("com.google.ai.client.generativeai:generativeai:0.9.0")
 
     implementation("androidx.recyclerview:recyclerview:1.3.2")
